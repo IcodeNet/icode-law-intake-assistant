@@ -12,7 +12,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 HERE = Path(__file__).parent / "data" / "intake"
 
@@ -21,11 +21,12 @@ DECISION = "for a fee-earner to decide, after the conflict check in the firm's o
 
 
 class Party(BaseModel):
-    """One person or company in the enquiry, by name as written, with their side. Given."""
+    """One person or company in the enquiry, by name as written, with their side. Given. An empty name does not fit
+    the form: it would pass any check of the enquiry's text and leave a blank line in the conflict check."""
 
     model_config = ConfigDict(extra="forbid")
 
-    name: str
+    name: str = Field(min_length=1)
     role: Literal["client", "other side", "other"]
 
 

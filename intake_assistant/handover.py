@@ -60,13 +60,30 @@ def is_firms(email: str) -> bool:
     return email.lower().endswith(FIRM) and len(email) > len(FIRM)
 
 
+def fields(words: list[str]) -> list[str]:
+    """The input keys a `gh workflow run` command gives, in its order: each key=value after a flag in FIELD_FLAGS,
+    written as the next word (`-f digest=x`) or joined to the flag by "=" (`--field=digest=x`), as gh reads both. A
+    field with no "=" gives no input."""
+    keys = []
+    for number, word in enumerate(words):
+        if word in FIELD_FLAGS:
+            value = words[number + 1] if number + 1 < len(words) else ""
+        else:
+            flag, joined, value = word.partition("=")
+            if not (joined and flag in FIELD_FLAGS):
+                continue
+        if "=" in value:
+            keys.append(value.partition("=")[0])
+    return keys
+
+
 def out_of_step(runbook: dict[str, Any], workflows: dict[str, dict[str, bool]]) -> list[str]:
     """Where the runbook no longer matches the pipeline, for each entry in order whose command is
     `gh workflow run <file> ...` (split by shlex; other commands are not the pipeline's):
     - a file not in `workflows`: "<task>: the pipeline has no workflow <file>."
-    - otherwise each input given (a flag in FIELD_FLAGS, then key=value) that the workflow does not have, in the
-      command's order: "<task>: <file> has no input <key>."; then each required input not given, in the workflow's
-      order: "<task>: <file> needs <key>, and the runbook does not give it." """
+    - otherwise each input given (`fields`) that the workflow does not have, in the command's order: "<task>: <file>
+      has no input <key>."; then each required input not given, in the workflow's order: "<task>: <file> needs <key>,
+      and the runbook does not give it." """
     problems = []
     for entry in runbook["entries"]:
         task, words = entry["task"], shlex.split(entry["command"])
@@ -77,11 +94,7 @@ def out_of_step(runbook: dict[str, Any], workflows: dict[str, dict[str, bool]]) 
             problems.append(f"{task}: the pipeline has no workflow {name}.")
             continue
         inputs = workflows[name]
-        given = [
-            value.partition("=")[0]
-            for flag, value in zip(words[4:], words[5:], strict=False)
-            if flag in FIELD_FLAGS and "=" in value
-        ]
+        given = fields(words[4:])
         problems += [f"{task}: {name} has no input {key}." for key in given if key not in inputs]
         problems += [
             f"{task}: {name} needs {key}, and the runbook does not give it."
