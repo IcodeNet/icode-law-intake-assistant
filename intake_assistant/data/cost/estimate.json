@@ -1,0 +1,13 @@
+{
+  "_about": "Invented: step 6.1's monthly estimate for the intake assistant, for its busiest month (31 days), in each budget's own currency: the firm's AWS account is billed in US dollars, its Azure subscription in pounds.",
+  "estimates": {
+    "aws_budgets_budget.intake": {
+      "amount": "487.43",
+      "currency": "USD"
+    },
+    "azurerm_consumption_budget_resource_group.model": {
+      "amount": "47.03",
+      "currency": "GBP"
+    }
+  }
+}

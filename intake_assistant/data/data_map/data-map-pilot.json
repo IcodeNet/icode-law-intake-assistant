@@ -1,0 +1,26 @@
+{
+  "_about": "Invented: the pilot's data map, as the engineer first drew it.",
+  "flows": [
+    {
+      "data": "client's name",
+      "to": "pilot database",
+      "region": "eu-west-2",
+      "purpose": "to reply to the client",
+      "retention": ""
+    },
+    {
+      "data": "enquiry text",
+      "to": "the model (the engineer's own API key)",
+      "region": "us-east-1",
+      "purpose": "to extract the intake form",
+      "retention": "not stored"
+    },
+    {
+      "data": "client's email address",
+      "to": "usage analytics",
+      "region": "",
+      "purpose": "",
+      "retention": ""
+    }
+  ]
+}

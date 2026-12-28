@@ -1,0 +1,20 @@
+{
+  "_about": "Invented: three enquiries at Acme Law with their status and, once assigned, the team. No client's words.",
+  "enquiries": [
+    {
+      "id": "ENQ-2027-0142",
+      "status": "new",
+      "team": null
+    },
+    {
+      "id": "ENQ-2027-0145",
+      "status": "assigned",
+      "team": "employment"
+    },
+    {
+      "id": "ENQ-2027-0150",
+      "status": "assigned",
+      "team": "property"
+    }
+  ]
+}

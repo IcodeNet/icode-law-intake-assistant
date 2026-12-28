@@ -1,0 +1,174 @@
+{
+  "_about": "Invented: a recorded `terraform show -json` plan for the intake assistant at Acme Law, an invented firm, cut down to what step 7.6 reads. Account 000000000000 is the id LocalStack uses, and the Azure subscription id is all zeros. Terraform ignores this key.",
+  "format_version": "1.2",
+  "terraform_version": "1.14.3",
+  "resource_changes": [
+    {
+      "address": "aws_db_instance.intake",
+      "mode": "managed",
+      "type": "aws_db_instance",
+      "name": "intake",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "identifier": "acme-law-intake",
+          "engine": "postgres",
+          "region": "eu-west-2",
+          "publicly_accessible": false,
+          "storage_encrypted": true
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "aws_s3_bucket.documents",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "documents",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "bucket": "acme-law-documents",
+          "region": "eu-west-2"
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "aws_s3_bucket_lifecycle_configuration.documents",
+      "mode": "managed",
+      "type": "aws_s3_bucket_lifecycle_configuration",
+      "name": "documents",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "bucket": "acme-law-documents",
+          "region": "eu-west-2",
+          "rule": [
+            {
+              "id": "declined-enquiries",
+              "status": "Enabled",
+              "filter": [
+                {
+                  "prefix": "declined/"
+                }
+              ],
+              "expiration": [
+                {
+                  "days": 30
+                }
+              ]
+            }
+          ]
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "aws_networkfirewall_rule_group.intake_egress",
+      "mode": "managed",
+      "type": "aws_networkfirewall_rule_group",
+      "name": "intake_egress",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "acme-law-intake-egress",
+          "type": "STATEFUL",
+          "capacity": 100,
+          "region": "eu-west-2",
+          "rule_group": [
+            {
+              "rules_source": [
+                {
+                  "rules_source_list": [
+                    {
+                      "generated_rules_type": "ALLOWLIST",
+                      "target_types": [
+                        "TLS_SNI"
+                      ],
+                      "targets": [
+                        "db.acme-law.example",
+                        "secretsmanager.eu-west-2.amazonaws.com",
+                        "acme-law-uksouth.openai.azure.com"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "azurerm_cognitive_account.intake",
+      "mode": "managed",
+      "type": "azurerm_cognitive_account",
+      "name": "intake",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "acme-law-uksouth",
+          "kind": "OpenAI",
+          "location": "uksouth",
+          "custom_subdomain_name": "acme-law-uksouth",
+          "sku_name": "S0",
+          "public_network_access_enabled": false
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "azurerm_cognitive_deployment.extraction",
+      "mode": "managed",
+      "type": "azurerm_cognitive_deployment",
+      "name": "extraction",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "intake-extraction",
+          "cognitive_account_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/acme-law-intake-model/providers/Microsoft.CognitiveServices/accounts/acme-law-uksouth",
+          "model": [
+            {
+              "format": "OpenAI",
+              "name": "gpt-4.1-mini",
+              "version": "2025-04-14"
+            }
+          ],
+          "sku": [
+            {
+              "name": "Standard",
+              "capacity": 10
+            }
+          ]
+        },
+        "after_unknown": {}
+      }
+    }
+  ]
+}

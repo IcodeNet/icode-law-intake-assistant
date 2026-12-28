@@ -1,0 +1,23 @@
+{
+  "_about": "Invented: the secret store's recorded answers to GetSecretValue for the intake assistant, in the shape AWS Secrets Manager sends, with invented values. Account 000000000000 is the id LocalStack uses.",
+  "answers": [
+    {
+      "ARN": "arn:aws:secretsmanager:eu-west-2:000000000000:secret:acme-law/intake/model-key-Ab12Cd",
+      "Name": "acme-law/intake/model-key",
+      "VersionId": "0c3e7b1a-0000-4000-8000-000000000002",
+      "SecretString": "acme-demo-model-key-new",
+      "VersionStages": [
+        "AWSCURRENT"
+      ]
+    },
+    {
+      "ARN": "arn:aws:secretsmanager:eu-west-2:000000000000:secret:acme-law/intake/model-key-Ab12Cd",
+      "Name": "acme-law/intake/model-key",
+      "VersionId": "0c3e7b1a-0000-4000-8000-000000000001",
+      "SecretString": "acme-demo-model-key-old",
+      "VersionStages": [
+        "AWSPREVIOUS"
+      ]
+    }
+  ]
+}

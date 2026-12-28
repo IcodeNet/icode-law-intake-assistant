@@ -1,0 +1,59 @@
+{
+  "_about": "Invented: the firm's audit log for the same day, chained by SHA-256 hashes (step 4.5). No client's words.",
+  "entries": [
+    {
+      "position": 1,
+      "at": "2027-02-15T09:02:11Z",
+      "who": "11111111-1111-4111-8111-111111111111",
+      "action": "view",
+      "enquiry": "ENQ-2027-0142",
+      "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "215f172ee8987632f1c5d656ce441bc64d4b3ec5aac9ac800f53fcc1cbe54b3c"
+    },
+    {
+      "position": 2,
+      "at": "2027-02-15T09:05:40Z",
+      "who": "11111111-1111-4111-8111-111111111111",
+      "action": "change",
+      "enquiry": "ENQ-2027-0142",
+      "prev": "215f172ee8987632f1c5d656ce441bc64d4b3ec5aac9ac800f53fcc1cbe54b3c",
+      "hash": "3e0d290079627ac038da4d0847311fcba93e86411f41ab799db15527fd4dd585"
+    },
+    {
+      "position": 3,
+      "at": "2027-02-15T10:12:03Z",
+      "who": "33333333-3333-4333-8333-333333333333",
+      "action": "view",
+      "enquiry": "ENQ-2027-0145",
+      "prev": "3e0d290079627ac038da4d0847311fcba93e86411f41ab799db15527fd4dd585",
+      "hash": "68a301daf79e50ea1a2c87663a4a1776a3c9a1431ff01320e53e0b2dbf985f32"
+    },
+    {
+      "position": 4,
+      "at": "2027-02-15T16:45:27Z",
+      "who": "22222222-2222-4222-8222-222222222222",
+      "action": "export",
+      "enquiry": "ENQ-2027-0150",
+      "prev": "68a301daf79e50ea1a2c87663a4a1776a3c9a1431ff01320e53e0b2dbf985f32",
+      "hash": "0ea5e1da146c954e1bdbdf7edd4949b24f1c72eebe0edfce90c52e4673507e11"
+    },
+    {
+      "position": 5,
+      "at": "2027-02-15T16:45:27Z",
+      "who": "22222222-2222-4222-8222-222222222222",
+      "action": "export",
+      "enquiry": "ENQ-2027-0151",
+      "prev": "0ea5e1da146c954e1bdbdf7edd4949b24f1c72eebe0edfce90c52e4673507e11",
+      "hash": "1204f38c79c43a4bda0fff52ce6ebb3cfa1f1e594de2a264b4b772342cf3c952"
+    },
+    {
+      "position": 6,
+      "at": "2027-02-15T16:45:27Z",
+      "who": "22222222-2222-4222-8222-222222222222",
+      "action": "export",
+      "enquiry": "ENQ-2027-0153",
+      "prev": "1204f38c79c43a4bda0fff52ce6ebb3cfa1f1e594de2a264b4b772342cf3c952",
+      "hash": "58db252b17788c367f1e6b6f441b5ba543e8b954f3022261596020ebe2ffd603"
+    }
+  ]
+}

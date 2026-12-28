@@ -1,0 +1,54 @@
+{
+  "_about": "Invented: where each piece of personal data in an enquiry goes in the intake assistant, by Acme Law's IT manager and the engineer.",
+  "flows": [
+    {
+      "data": "client's name",
+      "to": "intake database (aws_db_instance.intake)",
+      "region": "eu-west-2",
+      "purpose": "to reply to the client and check for conflicts",
+      "retention": "30 days after a decline; while the matter is open if taken on"
+    },
+    {
+      "data": "client's email address",
+      "to": "intake database (aws_db_instance.intake)",
+      "region": "eu-west-2",
+      "purpose": "to reply to the client",
+      "retention": "30 days after a decline; while the matter is open if taken on"
+    },
+    {
+      "data": "client's phone number",
+      "to": "intake database (aws_db_instance.intake)",
+      "region": "eu-west-2",
+      "purpose": "to call the client back",
+      "retention": "30 days after a decline; while the matter is open if taken on"
+    },
+    {
+      "data": "other parties' names",
+      "to": "intake database (aws_db_instance.intake)",
+      "region": "eu-west-2",
+      "purpose": "to check for conflicts of interest",
+      "retention": "30 days after a decline; while the matter is open if taken on"
+    },
+    {
+      "data": "enquiry text",
+      "to": "document store (aws_s3_bucket.documents)",
+      "region": "eu-west-2",
+      "purpose": "the client's own words, for the fee-earner",
+      "retention": "30 days after a decline; while the matter is open if taken on"
+    },
+    {
+      "data": "enquiry text",
+      "to": "the model (azurerm_cognitive_account.intake)",
+      "region": "UK South",
+      "purpose": "to extract the intake form",
+      "retention": "not stored by the service after the call"
+    },
+    {
+      "data": "key dates",
+      "to": "intake database (aws_db_instance.intake)",
+      "region": "eu-west-2",
+      "purpose": "to see what is urgent",
+      "retention": "30 days after a decline; while the matter is open if taken on"
+    }
+  ]
+}

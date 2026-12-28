@@ -1,0 +1,19 @@
+{
+  "_about": "Invented: the intake assistant's handover as first proposed to Midlands IT, the firm's IT provider: what is owned by whom, who at the firm has run each runbook entry, and the restore drill's result (step 6.5). Every name and address is made up.",
+  "owners": {
+    "AWS account 000000000000 (acme-law-production)": "priya.shah@acme-law.example",
+    "Azure subscription acme-law-intake": "priya.shah@acme-law.example",
+    "GitHub organisation acme-law": "sam.okafor@northgate-ai.example",
+    "Budget aws_budgets_budget.intake": "tom.reid@acme-law.example"
+  },
+  "tried": {
+    "deploy": "priya.shah@acme-law.example",
+    "roll back": "priya.shah@acme-law.example",
+    "restore a backup": "sam.okafor@northgate-ai.example",
+    "add a user": "priya.shah@acme-law.example"
+  },
+  "drill": {
+    "down_minutes": 145,
+    "lost_minutes": 5
+  }
+}

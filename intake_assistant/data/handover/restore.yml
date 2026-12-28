@@ -1,0 +1,24 @@
+# Invented: the firm's restore, which step 6.5 drills: a point-in-time restore into a new database, never the live one.
+name: restore
+on:
+  workflow_dispatch:
+    inputs:
+      restore_time:
+        description: The time to restore to, in UTC
+        required: true
+        type: string
+      target:
+        description: The new database's identifier
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: ./restore.sh "$RESTORE_TIME" "$TARGET"
+        env:
+          RESTORE_TIME: ${{ inputs.restore_time }}
+          TARGET: ${{ inputs.target }}

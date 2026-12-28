@@ -1,0 +1,28 @@
+# Invented: the firm's rollback workflow, from step 2.4, cut down to how it is started.
+name: rollback
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        required: true
+        type: choice
+        options: [staging, production]
+      digest:
+        description: The digest to go back to
+        required: true
+        type: string
+      from:
+        description: The digest running now, checked again before the rollback
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - run: ./deploy.sh "$ENVIRONMENT" "$DIGEST"
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          DIGEST: ${{ inputs.digest }}

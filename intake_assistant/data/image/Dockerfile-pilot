@@ -1,0 +1,5 @@
+# Invented: the pilot's image, as step 0.1 found it.
+FROM python:latest
+COPY . /app
+RUN pip install -r /app/requirements.txt
+CMD ["uvicorn", "app.main:app"]

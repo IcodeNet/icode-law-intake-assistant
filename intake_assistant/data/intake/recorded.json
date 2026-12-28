@@ -1,0 +1,25 @@
+{
+  "_about": "Invented: three enquiries to Acme Law, an invented firm, and the model's recorded replies in the form's shape (course 2's structured output). Every person, firm and address is made up.",
+  "enquiries": [
+    {
+      "id": "ENQ-2027-0142",
+      "text": "Dear Acme Law,\n\nI am writing about the lease of our shop at 14 Gallowtree Gate. Our landlord, Harrow Street Properties Ltd, has served notice to end the lease on 31 March 2027, and says we owe £8,400 in service charges. My business partner, Anjali Mistry, and I dispute this. We need advice before 12 February 2027, when we must reply.\n\nKind regards,\nDaniel Okoro",
+      "reply": "{\"parties\": [{\"name\": \"Daniel Okoro\", \"role\": \"client\"}, {\"name\": \"Anjali Mistry\", \"role\": \"client\"}, {\"name\": \"Harrow Street Properties Ltd\", \"role\": \"other side\"}], \"matter_type\": \"commercial property\", \"urgency\": \"urgent\", \"key_dates\": [{\"what\": \"reply to the landlord\", \"date\": \"2027-02-12\", \"quote\": \"before 12 February 2027\"}, {\"what\": \"lease ends\", \"date\": \"2027-03-31\", \"quote\": \"on 31 March 2027\"}]}"
+    },
+    {
+      "id": "ENQ-2027-0143",
+      "text": "Hello,\n\nMy mother, Mrs Eileen O'Neill, passed away last month and I am her executor. My brother, Patrick O'Neill, is contesting the will. Probate has not been applied for yet. Could someone call me?\n\nSiobhan O'Neill",
+      "reply": "{\"parties\": [{\"name\": \"Siobhan O'Neill\", \"role\": \"client\"}, {\"name\": \"Eileen O'Neil\", \"role\": \"other\"}, {\"name\": \"Patrick O'Neill\", \"role\": \"other side\"}], \"matter_type\": \"wills and probate\", \"urgency\": \"normal\", \"key_dates\": [{\"what\": \"date of death\", \"date\": \"2026-12-01\", \"quote\": \"last month\"}]}"
+    },
+    {
+      "id": "ENQ-2027-0144",
+      "text": "Hi, I was dismissed from Fenwick & Barr Engineering on Friday with no warning. I think it was unfair. What can I do?\nThanks, Tomasz Wójcik",
+      "reply": "{\"parties\": [{\"name\": \"Tomasz Wójcik\", \"role\": \"client\"}, {\"name\": \"Fenwick & Barr Engineering\", \"role\": \"other side\"}], \"matter_type\": \"employment\", \"urgency\": \"very high\", \"key_dates\": [{\"what\": \"dismissal\", \"date\": null, \"quote\": \"on Friday\"}]}"
+    },
+    {
+      "id": "ENQ-2027-0145",
+      "text": "Hi, I was dismissed from Fenwick & Barr Engineering on Friday with no warning. I think it was unfair. What can I do?\nThanks, Tomasz Wójcik",
+      "reply": "{\"parties\": [{\"name\": \"Tomasz Wójcik\", \"role\": \"client\"}, {\"name\": \"Fenwick & Barr Engineering\", \"role\": \"other side\"}], \"matter_type\": \"employment\", \"urgency\": \"urgent\", \"key_dates\": [{\"what\": \"dismissal\", \"date\": null, \"quote\": null}]}"
+    }
+  ]
+}
