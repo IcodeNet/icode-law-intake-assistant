@@ -57,16 +57,18 @@ def unknown(plan: dict[str, Any], address: str) -> dict[str, Any]:
 
 
 def covers_declined(rule: dict[str, Any]) -> bool:
-    """True when a lifecycle rule applies to the documents under DECLINED: it has no filter, or a filter by prefix
-    alone whose prefix DECLINED starts with (an empty prefix covers the whole bucket). A filter by tag or by size
-    covers only some of them, so it does not count."""
+    """True when a lifecycle rule applies to the documents under DECLINED and to nothing else: a filter by prefix
+    alone (or the rule's own older `prefix`) that starts with DECLINED. No prefix, an empty one or a shorter one such
+    as "decl" covers the whole bucket or more of it, so it would delete the documents of matters the firm took on; a
+    filter by tag or by size covers only some of the declined ones. Neither counts."""
     prefixes = [rule.get("prefix") or ""]
     for block in rule.get("filter") or []:
         settings = {key: value for key, value in (block or {}).items() if value not in (None, "", [], {})}
         if set(settings) - {"prefix"}:
             return False
         prefixes.append(settings.get("prefix") or "")
-    return all(DECLINED.startswith(prefix) for prefix in prefixes)
+    named = [prefix for prefix in prefixes if prefix]
+    return bool(named) and all(prefix.startswith(DECLINED) for prefix in named)
 
 
 def residency_problems(plan: dict[str, Any], decisions: dict[str, str]) -> list[str]:

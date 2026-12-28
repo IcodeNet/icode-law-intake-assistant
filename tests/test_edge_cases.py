@@ -195,8 +195,12 @@ def test_a_30_day_rule_for_other_documents_beside_a_disabled_one_for_the_decline
 
 
 @pytest.mark.parametrize("filter_", [[], [{}], [{"prefix": ""}], [{"prefix": "declined"}], [{"prefix": None}]])
-def test_a_30_day_rule_for_the_whole_bucket_or_a_wider_prefix_covers_the_declined_documents(filter_):
-    assert changed(LIFECYCLE, lambda resource: rule(resource).update(filter=filter_)) == []
+def test_a_30_day_rule_for_the_whole_bucket_or_a_wider_prefix_would_delete_accepted_matters_too(filter_):
+    assert changed(LIFECYCLE, lambda resource: rule(resource).update(filter=filter_)) == NOT_DELETED
+
+
+def test_a_30_day_rule_inside_the_declined_folder_counts():
+    assert changed(LIFECYCLE, lambda resource: rule(resource).update(filter=[{"prefix": "declined/2027/"}])) == []
 
 
 def test_a_30_day_rule_filtered_by_tag_does_not_cover_every_declined_document():

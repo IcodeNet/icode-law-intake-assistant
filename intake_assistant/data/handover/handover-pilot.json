@@ -4,7 +4,8 @@
     "AWS account 000000000000 (acme-law-production)": "priya.shah@acme-law.example",
     "Azure subscription acme-law-intake": "priya.shah@acme-law.example",
     "GitHub organisation acme-law": "sam.okafor@northgate-ai.example",
-    "Budget aws_budgets_budget.intake": "tom.reid@acme-law.example"
+    "Budget aws_budgets_budget.intake": "tom.reid@acme-law.example",
+    "Budget azurerm_consumption_budget_resource_group.model": "tom.reid@acme-law.example"
   },
   "tried": {
     "deploy": "priya.shah@acme-law.example",

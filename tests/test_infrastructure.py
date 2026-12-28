@@ -25,7 +25,7 @@ def firewall(*hosts, kind="ALLOWLIST"):
 
 
 def lifecycle(days=30, status="Enabled"):
-    rule = {"id": "declined", "status": status, "expiration": [{"days": days}]}
+    rule = {"id": "declined", "status": status, "filter": [{"prefix": "declined/"}], "expiration": [{"days": days}]}
     return resource("aws_s3_bucket_lifecycle_configuration.documents", {"rule": [rule]})
 
 
