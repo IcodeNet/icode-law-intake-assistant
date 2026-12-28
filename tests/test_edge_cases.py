@@ -30,6 +30,16 @@ def test_a_party_with_a_blank_name_does_not_fit_the_form(name):
     assert intake.extract(enquiry) == does_not_fit(enquiry)
 
 
+@pytest.mark.parametrize("label", ["", " ", "\n"])
+def test_a_key_date_with_a_blank_label_does_not_fit_the_form(label):
+    enquiry = first_enquiry(lambda reply: reply["key_dates"][0].update(what=label))
+    assert intake.extract(enquiry) == does_not_fit(enquiry)
+
+
+def test_an_iso_date_joined_to_a_time_does_not_back_the_date():
+    assert not intake.holds("at 2027-02-12T09:00", date(2027, 2, 12))
+
+
 def test_a_name_that_is_not_blank_is_kept_exactly_as_written():
     assert intake.Party(name=" Daniel Okoro\n", role="other").name == " Daniel Okoro\n"
 
@@ -111,6 +121,11 @@ def test_a_joined_flag_with_no_key_gives_no_input():
     assert run("gh workflow run deploy.yml -f environment=staging --field=digest") == [
         "deploy: deploy.yml needs digest, and the runbook does not give it."
     ]
+
+
+def test_a_field_flag_with_nothing_after_it_gives_no_input():
+    assert handover.fields(["-f"]) == []
+    assert handover.fields(["-f", "environment=staging", "--field"]) == ["environment"]
 
 
 def test_a_flag_that_only_starts_like_a_field_flag_gives_no_input():
@@ -207,3 +222,31 @@ def test_a_budget_with_only_forecast_alerts_has_no_alert_on_actual_spend():
         "aws_budgets_budget.intake has no alert on actual spend.",
         "azurerm_consumption_budget_resource_group.model has no alert on actual spend.",
     ]
+
+
+def test_a_prefix_filter_in_the_shape_terraform_writes_covers_the_declined_documents():
+    # terraform show -json writes every setting of a filter block, the empty ones too.
+    written = [
+        {"prefix": "declined/", "tag": [], "and": [], "object_size_greater_than": None, "object_size_less_than": None}
+    ]
+    assert changed(LIFECYCLE, lambda resource: rule(resource).update(filter=written)) == []
+
+
+@pytest.mark.parametrize(("prefix", "found"), [("declined/", []), ("unrelated/", NOT_DELETED)])
+def test_a_rules_own_older_prefix_is_read_too(prefix, found):
+    def older(resource):
+        rule(resource).pop("filter", None)
+        rule(resource)["prefix"] = prefix
+
+    assert changed(LIFECYCLE, older) == found
+
+
+def test_unknown_reads_the_settings_of_the_resource_named():
+    plan = {
+        "resource_changes": [
+            {"address": "aws_db_instance.other", "change": {"after_unknown": {"publicly_accessible": True}}},
+            {"address": "aws_db_instance.intake", "change": {"after_unknown": {"endpoint": True}}},
+        ]
+    }
+    assert infrastructure.unknown(plan, "aws_db_instance.intake") == {"endpoint": True}
+    assert infrastructure.unknown(plan, "aws_db_instance.missing") == {}

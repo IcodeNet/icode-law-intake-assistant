@@ -39,13 +39,22 @@ class Party(BaseModel):
 
 
 class KeyDate(BaseModel):
-    """A date that matters: what it is, the date if the enquiry gives one, and the enquiry's own words for it. Given."""
+    """A date that matters: what it is, the date if the enquiry gives one, and the enquiry's own words for it. Given.
+    A `what` that is empty or only spaces, tabs or line breaks does not fit the form: the date would appear in it with
+    no label."""
 
     model_config = ConfigDict(extra="forbid")
 
     what: str
     date: date | None
     quote: str | None
+
+    @field_validator("what")
+    @classmethod
+    def labelled(cls, what: str) -> str:
+        if not what.strip():
+            raise ValueError("a key date has no label")
+        return what
 
 
 class Extraction(BaseModel):
