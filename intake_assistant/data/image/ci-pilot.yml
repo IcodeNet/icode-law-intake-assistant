@@ -1,0 +1,29 @@
+# Invented: the pilot's pipeline, as the engineer first wrote it.
+name: pilot
+on:
+  push:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: push
+        run: ./build-and-push.sh
+  scan:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: acme-law/intake@${{ needs.build.outputs.digest }}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: ./deploy.sh production "${{ needs.build.outputs.digest }}"

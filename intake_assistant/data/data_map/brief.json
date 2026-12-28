@@ -1,0 +1,18 @@
+{
+  "_about": "Invented: Acme Law's brief for the client intake assistant, as its IT manager wrote it, with the personal data an enquiry holds.",
+  "requirements": [
+    "Client data is stored and processed in the UK only.",
+    "Staff sign in with their Acme Law accounts; nobody else signs in.",
+    "Intake officers see every new enquiry; a fee-earner sees only enquiries assigned to their team.",
+    "A declined enquiry is deleted 30 days after the decision.",
+    "Every view, export and change of an enquiry is in the audit log."
+  ],
+  "personal_data": [
+    "client's name",
+    "client's email address",
+    "client's phone number",
+    "other parties' names",
+    "enquiry text",
+    "key dates"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "_about": "Invented: the claims of five signed-in people at Acme Law, from tokens that step 4.1's check has already passed. Every name and id is made up.",
+  "people": {
+    "intake officer": {
+      "oid": "11111111-1111-4111-8111-111111111111",
+      "name": "Grace Adeyemi",
+      "groups": [
+        "3c1e7a52-0b6d-4f0e-9a41-5d2b8c7e1f01"
+      ]
+    },
+    "property fee-earner": {
+      "oid": "22222222-2222-4222-8222-222222222222",
+      "name": "Owen Price",
+      "groups": [
+        "8a4f2d19-6e3b-4c7a-b250-1f9e0d3c6a02",
+        "5d6e7f80-1a2b-4c3d-8e4f-5a6b7c8d9e10"
+      ]
+    },
+    "employment fee-earner": {
+      "oid": "33333333-3333-4333-8333-333333333333",
+      "name": "Hana Kowalska",
+      "groups": [
+        "8a4f2d19-6e3b-4c7a-b250-1f9e0d3c6a02",
+        "6e7f8091-2b3c-4d4e-9f50-6b7c8d9e0f21"
+      ]
+    },
+    "fee-earner with no team": {
+      "oid": "44444444-4444-4444-8444-444444444444",
+      "name": "Ravi Sharma",
+      "groups": [
+        "8a4f2d19-6e3b-4c7a-b250-1f9e0d3c6a02"
+      ]
+    },
+    "IT": {
+      "oid": "55555555-5555-4555-8555-555555555555",
+      "name": "Priya Shah",
+      "groups": [
+        "e2c95b47-7f14-4d3a-a6e8-0c5d1b9a3e04"
+      ]
+    }
+  }
+}

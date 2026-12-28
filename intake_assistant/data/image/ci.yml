@@ -1,0 +1,51 @@
+# Invented: the intake assistant's pipeline: Modules 1 and 2 in one workflow. Each action is pinned by its full commit
+# SHA, with the tag it was taken from in a comment. Only the deploy jobs may ask GitHub for a token for the cloud.
+name: intake-assistant
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python -m pytest -q
+  build:
+    needs: test
+    runs-on: ubuntu-24.04
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: push
+        run: ./build-and-push.sh
+  scan:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: acme-law/intake@${{ needs.build.outputs.digest }}
+          format: json
+          output: trivy.json
+      - run: python gate.py trivy.json waivers.json
+  deploy-staging:
+    needs: [build, scan]
+    runs-on: ubuntu-24.04
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - run: ./deploy.sh staging "${{ needs.build.outputs.digest }}"
+  deploy-production:
+    needs: [build, deploy-staging]
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - run: ./deploy.sh production "${{ needs.build.outputs.digest }}"

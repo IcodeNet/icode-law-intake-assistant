@@ -1,0 +1,37 @@
+{
+  "_about": "Invented: the intake assistant's runbook, kept beside the pipeline. Hosts end in .example, which never resolves.",
+  "entries": [
+    {
+      "task": "deploy",
+      "command": "gh workflow run deploy.yml -f environment=production -f digest=<digest>",
+      "who": [
+        "it-provider"
+      ],
+      "check": "curl --fail --silent https://intake.acme-law.example/readyz"
+    },
+    {
+      "task": "roll back",
+      "command": "gh workflow run rollback.yml -f environment=production -f digest=<last-good-digest> -f from=<running-digest>",
+      "who": [
+        "it-provider"
+      ],
+      "check": "curl --fail --silent https://intake.acme-law.example/readyz"
+    },
+    {
+      "task": "restore a backup",
+      "command": "gh workflow run restore.yml -f restore_time=<time-in-utc> -f target=acme-law-intake-restored",
+      "who": [
+        "it-provider"
+      ],
+      "check": "aws rds describe-db-instances --db-instance-identifier acme-law-intake-restored"
+    },
+    {
+      "task": "add a user",
+      "command": "az ad group member add --group acme-law-intake-staff --member-id <object-id>",
+      "who": [
+        "it-provider"
+      ],
+      "check": "az ad group member check --group acme-law-intake-staff --member-id <object-id>"
+    }
+  ]
+}

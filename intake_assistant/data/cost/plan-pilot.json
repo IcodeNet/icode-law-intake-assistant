@@ -1,0 +1,149 @@
+{
+  "_about": "Invented: a recorded `terraform show -json` plan of the intake assistant's two budgets as the engineer first wrote them at Acme Law, an invented firm. Account 000000000000 is the id LocalStack uses, and the Azure subscription id is all zeros. Terraform ignores this key.",
+  "format_version": "1.2",
+  "terraform_version": "1.14.3",
+  "resource_changes": [
+    {
+      "address": "aws_ecs_service.intake",
+      "mode": "managed",
+      "type": "aws_ecs_service",
+      "name": "intake",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "acme-law-intake",
+          "desired_count": 2,
+          "region": "eu-west-2"
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "aws_budgets_budget.intake",
+      "mode": "managed",
+      "type": "aws_budgets_budget",
+      "name": "intake",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "acme-law-intake-monthly",
+          "budget_type": "COST",
+          "limit_amount": "450",
+          "limit_unit": "USD",
+          "time_unit": "MONTHLY",
+          "notification": [
+            {
+              "comparison_operator": "GREATER_THAN",
+              "notification_type": "ACTUAL",
+              "threshold": 80,
+              "threshold_type": "PERCENTAGE",
+              "subscriber_email_addresses": [
+                "priya.shah@acme-law.example"
+              ],
+              "subscriber_sns_topic_arns": []
+            },
+            {
+              "comparison_operator": "GREATER_THAN",
+              "notification_type": "ACTUAL",
+              "threshold": 100,
+              "threshold_type": "PERCENTAGE",
+              "subscriber_email_addresses": [
+                "priya.shah@acme-law.example",
+                "tom.reid@acme-law.example"
+              ],
+              "subscriber_sns_topic_arns": []
+            },
+            {
+              "comparison_operator": "GREATER_THAN",
+              "notification_type": "FORECASTED",
+              "threshold": 100,
+              "threshold_type": "PERCENTAGE",
+              "subscriber_email_addresses": [
+                "priya.shah@acme-law.example"
+              ],
+              "subscriber_sns_topic_arns": []
+            }
+          ]
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "azurerm_cognitive_account.intake",
+      "mode": "managed",
+      "type": "azurerm_cognitive_account",
+      "name": "intake",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "acme-law-intake-openai",
+          "kind": "OpenAI",
+          "location": "uksouth"
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "azurerm_consumption_budget_resource_group.model",
+      "mode": "managed",
+      "type": "azurerm_consumption_budget_resource_group",
+      "name": "model",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "acme-law-intake-model-monthly",
+          "resource_group_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/acme-law-intake-model",
+          "amount": 60,
+          "time_grain": "Monthly",
+          "time_period": [
+            {
+              "start_date": "2027-02-01T00:00:00Z",
+              "end_date": ""
+            }
+          ],
+          "notification": [
+            {
+              "enabled": true,
+              "operator": "GreaterThan",
+              "threshold": 80,
+              "contact_emails": [
+                "sam.okafor@northgate-ai.example"
+              ],
+              "contact_groups": [],
+              "contact_roles": [],
+              "threshold_type": "Actual"
+            },
+            {
+              "enabled": true,
+              "operator": "GreaterThan",
+              "threshold": 100,
+              "contact_emails": [
+                "sam.okafor@northgate-ai.example"
+              ],
+              "contact_groups": [],
+              "contact_roles": [],
+              "threshold_type": "Forecasted"
+            }
+          ]
+        },
+        "after_unknown": {}
+      }
+    }
+  ]
+}
