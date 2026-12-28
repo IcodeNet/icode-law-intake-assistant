@@ -18,8 +18,9 @@ UK_REGIONS = frozenset({"eu-west-2", "uksouth", "ukwest"})
 IN_GEOGRAPHY = frozenset({"Standard", "ProvisionedManaged"})
 # The three hosts the service may reach, by full name (step 5.4).
 ALLOW = ("db.acme-law.example", "secretsmanager.eu-west-2.amazonaws.com", "acme-law-uksouth.openai.azure.com")
-# How long a declined enquiry's documents are kept, in days (step 5.5).
+# How long a declined enquiry's documents are kept, in days (step 5.5), and where in the bucket they are kept.
 RETENTION_DAYS = 30
+DECLINED = "declined/"
 
 
 def load(name: str) -> dict[str, Any]:
@@ -45,6 +46,27 @@ def targets(after: dict[str, Any]) -> list[str]:
     except (KeyError, IndexError, TypeError):
         return []
     return list(source.get("targets") or []) if source.get("generated_rules_type") == "ALLOWLIST" else []
+
+
+def unknown(plan: dict[str, Any], address: str) -> dict[str, Any]:
+    """The settings of a resource that the plan knows only after it is applied (its `after_unknown`), by address."""
+    for change in plan.get("resource_changes") or []:
+        if change.get("address") == address:
+            return dict((change.get("change") or {}).get("after_unknown") or {})
+    return {}
+
+
+def covers_declined(rule: dict[str, Any]) -> bool:
+    """True when a lifecycle rule applies to the documents under DECLINED: it has no filter, or a filter by prefix
+    alone whose prefix DECLINED starts with (an empty prefix covers the whole bucket). A filter by tag or by size
+    covers only some of them, so it does not count."""
+    prefixes = [rule.get("prefix") or ""]
+    for block in rule.get("filter") or []:
+        settings = {key: value for key, value in (block or {}).items() if value not in (None, "", [], {})}
+        if set(settings) - {"prefix"}:
+            return False
+        prefixes.append(settings.get("prefix") or "")
+    return all(DECLINED.startswith(prefix) for prefix in prefixes)
 
 
 def residency_problems(plan: dict[str, Any], decisions: dict[str, str]) -> list[str]:
@@ -77,18 +99,31 @@ def residency_problems(plan: dict[str, Any], decisions: dict[str, str]) -> list[
 
 def boundary_problems(plan: dict[str, Any]) -> list[str]:
     """What the plan opens or keeps that it must not, for each resource in the plan's order:
-    - an aws_db_instance with publicly_accessible true: "<address> has a public address."
+    - an aws_db_instance with publicly_accessible true: "<address> has a public address."; known only after the plan
+      is applied (`unknown`): "<address> may have a public address: publicly_accessible is known only after apply;
+      set it to false."; otherwise not false (missing): "<address> does not say it is private; set
+      publicly_accessible to false."
     - an azurerm_cognitive_account whose public_network_access_enabled is not false (missing counts as on, the
       provider's default): "<address> can be reached from the internet; set public_network_access_enabled to false."
     - an aws_networkfirewall_rule_group whose allow-list (`targets`) is not exactly ALLOW, in any order: "<address>
       allows <the extra targets, joined by ", "> as well as the service's three hosts." for any extra, and
       "<address> does not allow <the missing hosts, joined by ", ">." for any missing, in that order.
-    - an aws_s3_bucket_lifecycle_configuration with no enabled rule whose expiration is RETENTION_DAYS days:
+    - an aws_s3_bucket_lifecycle_configuration with no enabled rule that covers the declined documents
+      (`covers_declined`) and whose expiration is RETENTION_DAYS days:
       "<address> does not delete documents after 30 days." """
     problems = []
     for address, type_, after in in_plan(plan):
-        if type_ == "aws_db_instance" and after.get("publicly_accessible") is True:
-            problems.append(f"{address} has a public address.")
+        if type_ == "aws_db_instance":
+            public = after.get("publicly_accessible")
+            if public is True:
+                problems.append(f"{address} has a public address.")
+            elif unknown(plan, address).get("publicly_accessible"):
+                problems.append(
+                    f"{address} may have a public address: publicly_accessible is known only after apply; set it to "
+                    "false."
+                )
+            elif public is not False:
+                problems.append(f"{address} does not say it is private; set publicly_accessible to false.")
         elif type_ == "azurerm_cognitive_account" and after.get("public_network_access_enabled") is not False:
             problems.append(f"{address} can be reached from the internet; set public_network_access_enabled to false.")
         elif type_ == "aws_networkfirewall_rule_group":
@@ -103,6 +138,7 @@ def boundary_problems(plan: dict[str, Any]) -> list[str]:
             rules = after.get("rule") or []
             if not any(
                 rule.get("status") == "Enabled"
+                and covers_declined(rule)
                 and any(item.get("days") == RETENTION_DAYS for item in rule.get("expiration") or [])
                 for rule in rules
             ):

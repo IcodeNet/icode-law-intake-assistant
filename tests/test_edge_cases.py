@@ -1,34 +1,64 @@
 """Tests for the changes since the course (README.md, "Changes since the course"): edge cases the course's recorded
-data never reaches. Each would crash the check, or let something through, in the course's solution."""
+data never reaches. Each would crash the check, or let something through, in the course's solution; the rest show
+that what passed before still passes."""
 
+import copy
 import json
+from datetime import date
 
 import pytest
 
-from intake_assistant import handover, image, intake
+from intake_assistant import cost, handover, image, infrastructure, intake
 
-# Step 7.2: a party with an empty name.
+# Step 7.2: blank names, repeated labels for key dates, and a date inside a longer one.
 
 
-def reply_with_party(name):
+def first_enquiry(change):
     enquiry = intake.load()["enquiries"][0]
     reply = json.loads(enquiry["reply"])
-    reply["parties"].append({"name": name, "role": "other"})
+    change(reply)
     return {**enquiry, "reply": json.dumps(reply)}
 
 
-def test_a_party_with_an_empty_name_does_not_fit_the_form():
-    enquiry = reply_with_party("")
-    assert intake.extract(enquiry) == (
-        None,
-        [f"The model's reply for {enquiry['id']} does not fit the form; send it to a person."],
-    )
+def does_not_fit(enquiry):
+    return (None, [f"The model's reply for {enquiry['id']} does not fit the form; send it to a person."])
 
 
-def test_a_party_whose_name_is_only_spaces_is_still_not_written_in_the_enquiry():
-    form, problems = intake.extract(reply_with_party(" "))
+@pytest.mark.parametrize("name", ["", " ", "\n", " \t\n "])
+def test_a_party_with_a_blank_name_does_not_fit_the_form(name):
+    enquiry = first_enquiry(lambda reply: reply["parties"].append({"name": name, "role": "other"}))
+    assert intake.extract(enquiry) == does_not_fit(enquiry)
+
+
+def test_a_name_that_is_not_blank_is_kept_exactly_as_written():
+    assert intake.Party(name=" Daniel Okoro\n", role="other").name == " Daniel Okoro\n"
+
+
+def test_two_key_dates_with_the_same_label_do_not_fit_the_form():
+    def repeat(reply):
+        reply["key_dates"][1]["what"] = reply["key_dates"][0]["what"]
+
+    enquiry = first_enquiry(repeat)
+    assert intake.extract(enquiry) == does_not_fit(enquiry)
+
+
+def test_a_date_inside_a_longer_one_does_not_back_it():
+    quote = "before 12 February 2027"
+    assert intake.holds(quote, date(2027, 2, 12))
+    assert not intake.holds(quote, date(2027, 2, 2))
+    assert not intake.holds("on 2027-02-123", date(2027, 2, 12))
+    assert not intake.holds("by 112/02/2027", date(2027, 2, 12))
+
+    def guess(reply):
+        reply["key_dates"][0]["date"] = "2027-02-02"
+
+    form, problems = intake.extract(first_enquiry(guess))
     assert form is None
-    assert problems == ["  is not written in the enquiry; keep each name exactly as the client wrote it."]
+    assert problems == [
+        "The date for reply to the landlord is not in the enquiry's own words; leave it missing rather than guess."
+    ]
+    form, problems = intake.extract(first_enquiry(lambda reply: None))
+    assert problems == [] and form["key dates"]["reply to the landlord"] == "2027-02-12"
 
 
 # Step 7.3: GitHub's `write-all` shorthand for permissions.
@@ -85,3 +115,95 @@ def test_a_joined_flag_with_no_key_gives_no_input():
 
 def test_a_flag_that_only_starts_like_a_field_flag_gives_no_input():
     assert handover.fields(["--fields=digest=x", "-fx=1"]) == []
+
+
+# Step 7.6: the database must say it is private, and the 30-day rule must cover the declined documents.
+
+PLAN = infrastructure.load("plan.json")
+
+
+def changed(kind, change):
+    plan = copy.deepcopy(PLAN)
+    for resource in plan["resource_changes"]:
+        if resource["type"] == kind:
+            change(resource)
+    return infrastructure.boundary_problems(plan)
+
+
+def test_the_firms_plan_still_passes():
+    assert infrastructure.boundary_problems(PLAN) == []
+
+
+def test_a_database_whose_public_access_is_known_only_after_apply_is_reported():
+    def unknown(resource):
+        del resource["change"]["after"]["publicly_accessible"]
+        resource["change"]["after_unknown"] = {"publicly_accessible": True}
+
+    assert changed("aws_db_instance", unknown) == [
+        "aws_db_instance.intake may have a public address: publicly_accessible is known only after apply; set it to "
+        "false."
+    ]
+
+
+@pytest.mark.parametrize("value", ["missing", None, "false"])
+def test_a_database_that_does_not_say_false_is_reported(value):
+    def unsaid(resource):
+        if value == "missing":
+            del resource["change"]["after"]["publicly_accessible"]
+        else:
+            resource["change"]["after"]["publicly_accessible"] = value
+
+    assert changed("aws_db_instance", unsaid) == [
+        "aws_db_instance.intake does not say it is private; set publicly_accessible to false."
+    ]
+
+
+def rule(resource):
+    return resource["change"]["after"]["rule"][0]
+
+
+LIFECYCLE = "aws_s3_bucket_lifecycle_configuration"
+NOT_DELETED = ["aws_s3_bucket_lifecycle_configuration.documents does not delete documents after 30 days."]
+
+
+def test_a_30_day_rule_for_other_documents_does_not_delete_the_declined_ones():
+    assert changed(LIFECYCLE, lambda resource: rule(resource).update(filter=[{"prefix": "unrelated/"}])) == NOT_DELETED
+
+
+def test_a_30_day_rule_for_other_documents_beside_a_disabled_one_for_the_declined_does_not_count():
+    def swap(resource):
+        other = {**copy.deepcopy(rule(resource)), "id": "other", "filter": [{"prefix": "unrelated/"}]}
+        rule(resource)["status"] = "Disabled"
+        resource["change"]["after"]["rule"].append(other)
+
+    assert changed(LIFECYCLE, swap) == NOT_DELETED
+
+
+@pytest.mark.parametrize("filter_", [[], [{}], [{"prefix": ""}], [{"prefix": "declined"}], [{"prefix": None}]])
+def test_a_30_day_rule_for_the_whole_bucket_or_a_wider_prefix_covers_the_declined_documents(filter_):
+    assert changed(LIFECYCLE, lambda resource: rule(resource).update(filter=filter_)) == []
+
+
+def test_a_30_day_rule_filtered_by_tag_does_not_cover_every_declined_document():
+    tagged = [{"prefix": "declined/", "tag": [{"key": "kind", "value": "letter"}]}]
+    assert changed(LIFECYCLE, lambda resource: rule(resource).update(filter=tagged)) == NOT_DELETED
+
+
+# Step 7.7: a forecast alert is not an alert on actual spend.
+
+
+def test_a_budget_with_only_forecast_alerts_has_no_alert_on_actual_spend():
+    plan = cost.load("plan.json")
+    for resource in plan["resource_changes"]:
+        after = resource["change"]["after"] or {}
+        if "notification" not in after:
+            continue
+        after["notification"] = [
+            note
+            for note in after["notification"]
+            if (note.get("notification_type") or note.get("threshold_type")) not in ("ACTUAL", "Actual")
+        ]
+    assert cost.budget_problems(plan, cost.load("estimate.json")["estimates"]) == [
+        "aws_budgets_budget.intake has no alert on actual spend.",
+        "azurerm_consumption_budget_resource_group.model has no alert on actual spend.",
+    ]

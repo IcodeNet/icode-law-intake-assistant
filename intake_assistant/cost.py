@@ -65,6 +65,7 @@ def budget_problems(plan: dict[str, Any], estimates: dict[str, Any]) -> list[str
       estimate of <estimate> with 20% to spare (<least>)."
     - no alert that reaches anyone in OWNERS: "<address> has no owner at the firm; send its alerts to Priya Shah or
       Tom Reid."
+    - no actual-spend alert: "<address> has no alert on actual spend."
     - no forecast alert: "<address> has no alert on forecast spend."
     The amount is written as the plan holds it, and the least as a whole number."""
     problems = []
@@ -81,6 +82,8 @@ def budget_problems(plan: dict[str, Any], estimates: dict[str, Any]) -> list[str
                 )
         if not any(email in OWNERS for _, emails in alerts for email in emails):
             problems.append(f"{address} has no owner at the firm; send its alerts to Priya Shah or Tom Reid.")
+        if not any(kind == "actual" for kind, _ in alerts):
+            problems.append(f"{address} has no alert on actual spend.")
         if not any(kind == "forecast" for kind, _ in alerts):
             problems.append(f"{address} has no alert on forecast spend.")
     return problems

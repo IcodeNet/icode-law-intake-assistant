@@ -12,7 +12,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
 
 HERE = Path(__file__).parent / "data" / "intake"
 
@@ -21,13 +21,21 @@ DECISION = "for a fee-earner to decide, after the conflict check in the firm's o
 
 
 class Party(BaseModel):
-    """One person or company in the enquiry, by name as written, with their side. Given. An empty name does not fit
-    the form: it would pass any check of the enquiry's text and leave a blank line in the conflict check."""
+    """One person or company in the enquiry, by name as written, with their side. Given. A name that is empty or only
+    spaces, tabs or line breaks does not fit the form: it would pass any check of the enquiry's text and leave a blank
+    line in the conflict check. Any other name is kept exactly as it is."""
 
     model_config = ConfigDict(extra="forbid")
 
-    name: str = Field(min_length=1)
+    name: str
     role: Literal["client", "other side", "other"]
+
+    @field_validator("name")
+    @classmethod
+    def not_blank(cls, name: str) -> str:
+        if not name.strip():
+            raise ValueError("a party's name is blank")
+        return name
 
 
 class KeyDate(BaseModel):
@@ -41,7 +49,8 @@ class KeyDate(BaseModel):
 
 
 class Extraction(BaseModel):
-    """The form the model fills in, as course 2's structured output asks for it. Given."""
+    """The form the model fills in, as course 2's structured output asks for it. Given. Two key dates with the same
+    `what` do not fit the form: the form keeps one date for each, so one of them would be lost without a word."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -51,6 +60,14 @@ class Extraction(BaseModel):
     ]
     urgency: Literal["urgent", "normal", "unclear"]
     key_dates: list[KeyDate]
+
+    @field_validator("key_dates")
+    @classmethod
+    def one_date_for_each(cls, key_dates: list[KeyDate]) -> list[KeyDate]:
+        labels = [item.what for item in key_dates]
+        if len(labels) != len(set(labels)):
+            raise ValueError("two key dates have the same what")
+        return key_dates
 
 
 def load(name: str = "recorded.json") -> dict[str, Any]:
@@ -70,13 +87,19 @@ def appears(name: str, text: str) -> bool:
     return re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text) is not None
 
 
+def holds(quote: str, day: date) -> bool:
+    """True when `quote` holds `day` in one of its `written` forms, as a whole: not inside a longer date or number
+    ("2 February 2027" is not in "12 February 2027")."""
+    return any(re.search(rf"(?<!\w){re.escape(form)}(?!\w)", quote) for form in written(day))
+
+
 def grounding_problems(text: str, extraction: Extraction) -> list[str]:
     """Where the extraction says more than the enquiry does, in this order. Empty means nothing.
     - each party whose name does not appear in the enquiry's text (`appears`: exactly, character for character, and
       whole): "<name> is not written in the enquiry; keep each name exactly as the client wrote it."
     - each key date with a date that is not backed by the enquiry: its quote is missing or not in the text exactly,
-      or the quote does not hold the date in one of its `written` forms (so "last month" backs no date): "The date
-      for <what> is not in the enquiry's own words; leave it missing rather than guess."
+      or the quote does not hold the date in one of its `written` forms, whole (`holds`; so "last month" backs no
+      date): "The date for <what> is not in the enquiry's own words; leave it missing rather than guess."
     A key date with no date is not a problem here: intake_form lists it as missing."""
     problems = [
         f"{party.name} is not written in the enquiry; keep each name exactly as the client wrote it."
@@ -86,8 +109,7 @@ def grounding_problems(text: str, extraction: Extraction) -> list[str]:
     problems += [
         f"The date for {item.what} is not in the enquiry's own words; leave it missing rather than guess."
         for item in extraction.key_dates
-        if item.date is not None
-        and not (item.quote and item.quote in text and any(form in item.quote for form in written(item.date)))
+        if item.date is not None and not (item.quote and item.quote in text and holds(item.quote, item.date))
     ]
     return problems
 
