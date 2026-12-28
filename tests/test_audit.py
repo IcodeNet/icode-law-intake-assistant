@@ -70,11 +70,14 @@ def test_the_firms_log_holds_the_whole_day():
 
 def test_the_pilots_log_misses_the_change_and_every_enquiry_exported():
     assert log_problems(EVENTS, load("log-pilot.json")["entries"]) == [
-        "11111111-1111-4111-8111-111111111111's change of ENQ-2027-0142 at 2027-02-15T09:05:40Z is not in the audit "
+        "The change of ENQ-2027-0142 by the person with object id 11111111-1111-4111-8111-111111111111 at "
+        "2027-02-15T09:05:40Z is not in the audit log.",
+        f"The export of ENQ-2027-0150 by the person with object id {WHO} at 2027-02-15T16:45:27Z is not in the audit "
         "log.",
-        f"{WHO}'s export of ENQ-2027-0150 at 2027-02-15T16:45:27Z is not in the audit log.",
-        f"{WHO}'s export of ENQ-2027-0151 at 2027-02-15T16:45:27Z is not in the audit log.",
-        f"{WHO}'s export of ENQ-2027-0153 at 2027-02-15T16:45:27Z is not in the audit log.",
+        f"The export of ENQ-2027-0151 by the person with object id {WHO} at 2027-02-15T16:45:27Z is not in the audit "
+        "log.",
+        f"The export of ENQ-2027-0153 by the person with object id {WHO} at 2027-02-15T16:45:27Z is not in the audit "
+        "log.",
     ]
 
 

@@ -59,7 +59,7 @@ def test_the_intake_assistants_budgets_pass():
 
 def test_the_first_draft_is_refused():
     assert budget_problems(load("plan-pilot.json"), ESTIMATES) == [
-        "aws_budgets_budget.intake is 450 USD, below the estimate of 487.43 with 20% to spare (585).",
+        "aws_budgets_budget.intake is 450 USD, below the estimate of 487.43 USD with 20% to spare (585 USD).",
         "azurerm_consumption_budget_resource_group.model has no owner at the firm; send its alerts to Priya Shah or "
         "Tom Reid.",
     ]
@@ -68,7 +68,7 @@ def test_the_first_draft_is_refused():
 def test_a_budget_exactly_at_the_least_passes_and_one_unit_below_does_not():
     assert budget_problems(aws("585"), ESTIMATES) == []
     assert budget_problems(aws("584"), ESTIMATES) == [
-        "aws_budgets_budget.intake is 584 USD, below the estimate of 487.43 with 20% to spare (585)."
+        "aws_budgets_budget.intake is 584 USD, below the estimate of 487.43 USD with 20% to spare (585 USD)."
     ]
 
 

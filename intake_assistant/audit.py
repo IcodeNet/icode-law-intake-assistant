@@ -75,8 +75,8 @@ def record(log: list[dict[str, Any]], entry: dict[str, Any]) -> dict[str, Any]:
 def log_problems(events: list[dict[str, Any]], log: list[dict[str, Any]]) -> list[str]:
     """Why the day's log does not prove what happened. First, when the chain breaks (broken_at): "The audit log's
     chain breaks at entry <n>; someone has changed it." Then each entry that the events call for (entries_for, in the
-    events' order) with no entry in the log holding the same "at", "who", "action" and "enquiry": "<who>'s <action> of
-    <enquiry> at <at> is not in the audit log." """
+    events' order) with no entry in the log holding the same "at", "who", "action" and "enquiry": "The <action> of
+    <enquiry> by the person with object id <who> at <at> is not in the audit log." """
     problems = []
     broken = broken_at(log)
     if broken is not None:
@@ -86,8 +86,8 @@ def log_problems(events: list[dict[str, Any]], log: list[dict[str, Any]]) -> lis
         for needed in entries_for(event):
             if tuple(needed[name] for name in FIELDS[1:]) not in logged:
                 problems.append(
-                    f"{needed['who']}'s {needed['action']} of {needed['enquiry']} at {needed['at']} is not in the "
-                    "audit log."
+                    f"The {needed['action']} of {needed['enquiry']} by the person with object id {needed['who']} at "
+                    f"{needed['at']} is not in the audit log."
                 )
     return problems
 
