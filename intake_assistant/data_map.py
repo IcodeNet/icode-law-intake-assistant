@@ -12,8 +12,9 @@ from typing import Any
 
 HERE = Path(__file__).parent / "data" / "data_map"
 
-# The firm's UK regions, as step 5.2 names them: AWS's London region, and Azure's UK South and UK West.
-UK_REGIONS = frozenset({"eu-west-2", "uksouth", "ukwest"})
+# The firm's UK regions, as step 5.2 names them: AWS's London region, and Azure's UK South and UK West. Also the
+# United Kingdom geography, which holds UK South and UK West, for a copy Microsoft keeps by geography, not by region.
+UK_REGIONS = frozenset({"eu-west-2", "uksouth", "ukwest", "unitedkingdom"})
 
 
 def load(name: str) -> dict[str, Any]:

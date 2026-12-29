@@ -61,6 +61,32 @@ def test_a_job_waits_through_others_and_a_loop_ends():
     assert upstream(jobs, "a") == set()
 
 
+class CountedJobs(dict):
+    """A jobs mapping that counts how often a job is looked up, and fails after LIMIT lookups. Without it, an
+    `upstream` that keeps no record of the jobs it has already seen would go round a loop for ever, and the test run
+    would never end instead of failing. Three jobs need far fewer than 100 lookups."""
+
+    LIMIT = 100
+
+    def __init__(self, jobs):
+        super().__init__(jobs)
+        self.lookups = 0
+
+    def get(self, name, default=None):
+        self.lookups += 1
+        assert self.lookups <= self.LIMIT, f"upstream looked up a job {self.LIMIT} times: it is going round a loop."
+        return super().get(name, default)
+
+    def __getitem__(self, name):
+        self.get(name)
+        return super().__getitem__(name)
+
+
+def test_a_loop_of_needs_that_does_not_pass_through_the_job_ends():
+    jobs = CountedJobs({"deploy": job(["b"]), "b": job(["c"]), "c": job(["b"])})
+    assert upstream(jobs, "deploy") == {"b", "c"}
+
+
 # pipeline_problems: nothing deploys before the tests and the scan.
 
 
