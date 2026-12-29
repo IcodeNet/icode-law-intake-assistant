@@ -245,6 +245,18 @@ def test_a_rules_own_older_prefix_is_read_too(prefix, found):
     assert changed(LIFECYCLE, older) == found
 
 
+@pytest.mark.parametrize(("older", "filtered"), [("declined/", "unrelated/"), ("unrelated/", "declined/")])
+def test_a_rule_whose_older_prefix_and_filter_prefix_disagree_does_not_count(older, filtered):
+    # A rule with both prefixes, one of them outside declined/: the check cannot tell which one applies, so the rule
+    # might delete documents outside declined/, and it does not count. Terraform's provider does not write this
+    # shape, but a plan file edited by hand could hold it.
+    def both(resource):
+        rule(resource)["prefix"] = older
+        rule(resource)["filter"] = [{"prefix": filtered}]
+
+    assert changed(LIFECYCLE, both) == NOT_DELETED
+
+
 def test_unknown_reads_the_settings_of_the_resource_named():
     plan = {
         "resource_changes": [

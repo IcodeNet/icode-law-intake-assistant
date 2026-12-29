@@ -60,8 +60,8 @@
     {
       "data": "enquiry text",
       "to": "Microsoft's abuse monitoring store, for human review of prompts it flags",
-      "region": "uksouth",
-      "purpose": "Microsoft's checks for misuse of the model service, unless the firm is approved for modified abuse monitoring",
+      "region": "United Kingdom",
+      "purpose": "Microsoft's checks for misuse of the model service, unless the firm is approved for modified abuse monitoring, which Microsoft does not offer for models first made available on or after 15 January 2027",
       "retention": "as Microsoft's abuse monitoring sets it, for flagged prompts only"
     },
     {

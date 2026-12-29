@@ -14,12 +14,12 @@ def flow(data="client's name", to="intake database", region="eu-west-2", purpose
 # flow_problems: one flow.
 
 
-@pytest.mark.parametrize("region", ["eu-west-2", "uksouth", "ukwest", "UK South", "UK West"])
+@pytest.mark.parametrize("region", ["eu-west-2", "uksouth", "ukwest", "UK South", "UK West", "United Kingdom"])
 def test_a_flow_in_the_uk_with_a_purpose_and_a_retention_passes(region):
     assert flow_problems(flow(region=region)) == []
 
 
-@pytest.mark.parametrize("region", ["eu-west-1", "us-east-1", "swedencentral", "West Europe"])
+@pytest.mark.parametrize("region", ["eu-west-1", "us-east-1", "swedencentral", "West Europe", "Europe"])
 def test_a_flow_outside_the_uk_is_named_as_written(region):
     assert flow_problems(flow(region=region)) == [f"client's name goes to intake database in {region}, outside the UK."]
 
