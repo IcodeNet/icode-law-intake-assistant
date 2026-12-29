@@ -55,7 +55,7 @@ Every module in the table runs the same way, `python -m intake_assistant.<module
 ```sh
 ruff check .           # lint: checks the code for common mistakes
 ruff format --check .  # layout
-pytest                 # 158 offline tests, on recorded data
+pytest                 # the offline tests, on recorded data
 ```
 
 The tests are the course's tests for each step of Module 7, with more in [`tests/test_edge_cases.py`](tests/test_edge_cases.py) for the changes below. Each course test catches a mistake the course plants on purpose, such as a tidied name passed off as the client's, a deploy that can run before the scan, a fee-earner reading another team's enquiry, or an export left out of the audit log. [CI](.github/workflows/ci.yml) (continuous integration: the checks GitHub runs on every change) runs the same three commands on Python 3.12 and 3.13, on pushes to main and on pull requests.
